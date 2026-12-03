@@ -55,6 +55,8 @@ button{font:inherit;cursor:pointer}
 label{font-size:13px;color:var(--mute)}
 .sec.on{background:var(--grn);color:#fff}
 .gt{cursor:pointer}
+.wr{border:1.5px solid var(--line);background:var(--chip);border-radius:16px;padding:4px 9px;font-size:13px;color:var(--ink)}
+.wr.on{background:var(--acc);border-color:var(--acc);color:#fff}
 a.sec{display:block;text-align:center;text-decoration:none}
 .sm{width:auto!important;margin:0!important;padding:7px 12px!important;font-size:14px}
 </style></head>
@@ -85,7 +87,7 @@ const num=s=>parseFloat(String(s||"").replace(/[^0-9.]/g,""))||0
 const money=s=>/^[\d.,]+$/.test(String(s).trim())?"£"+String(s).trim():s;
 function vis(g){const p=S.people[g.pid];if(!p)return false;const y=g.occ==="christmas"?xmas().getFullYear():(nextOcc(p)||today()).getFullYear();return !g.bought||g.yr>=y}
 function gifts(pid,occ){return S.gifts.filter(g=>g.pid===pid&&(!occ||g.occ===occ)&&vis(g))}
-function giftRow(g,who){return `<div class="g ${g.bought?"done":""}"><button class="ck" data-a="bought" data-id="${g.id}" aria-label="Toggle bought">${g.bought?"✓":""}</button><div class="gt" data-a="eg" data-id="${g.id}"><div>${esc(g.text)}</div><small>${who?esc(S.people[g.pid].name)+" · ":""}${g.occ==="christmas"?"🎄 Christmas":"🎂 Birthday"}${g.price?" · "+esc(money(g.price)):""}${g.bought?" · bought":""}</small></div><button class="x" data-a="del" data-id="${g.id}" aria-label="Delete">✕</button></div>`}
+function giftRow(g,who){return `<div class="g ${g.bought?"done":""}"><button class="ck" data-a="bought" data-id="${g.id}" aria-label="Toggle bought">${g.bought?"✓":""}</button><div class="gt" data-a="eg" data-id="${g.id}"><div>${esc(g.text)}</div><small>${who?esc(S.people[g.pid].name)+" · ":""}${g.occ==="christmas"?"🎄 Christmas":"🎂 Birthday"}${g.price?" · "+esc(money(g.price)):""}${g.bought?(g.wrapped?" · bought & wrapped":" · bought"):""}</small></div>${g.bought?`<button class="wr ${g.wrapped?"on":""}" data-a="wrap" data-id="${g.id}" aria-label="Toggle wrapped">\ud83c\udf80 ${g.wrapped?"Wrapped":"Wrap"}</button>`:""}<button class="x" data-a="del" data-id="${g.id}" aria-label="Delete">✕</button></div>`}
 
 function upHTML(){
   const rows=Object.entries(S.people).filter(([,p])=>p.m).map(([id,p])=>{const o=nextOcc(p);return{id,p,o,n:diff(o)}}).sort((a,b)=>a.n-b.n||a.p.name.localeCompare(b.p.name));
@@ -133,7 +135,7 @@ function xHTML(){
   const plan=gs.reduce((a,g)=>a+num(g.price),0),spent=gs.filter(g=>g.bought).reduce((a,g)=>a+num(g.price),0);
   const done=ids.filter(id=>isX(S.people[id])).length;
   const pb=ids.reduce((a,i)=>a+(S.people[i].hide?0:S.people[i].bc||0),0);
-  let h=`<div class="card"><div class="mute">${diff(xmas())} days to Christmas</div><div class="big">${done}/${ids.length} people sorted</div><small>${gs.filter(g=>g.bought).length}/${gs.length} gifts bought · Spent £${spent.toFixed(2)} of £${plan.toFixed(2)} planned${ids.some(i=>S.people[i].hide)?" (hidden people not counted)":""}</small>${S.budget?`<div style="margin-top:8px"><div style="height:8px;border-radius:4px;background:var(--chip);overflow:hidden"><div style="height:100%;width:${Math.min(100,plan/S.budget*100)}%;background:${plan>S.budget?"var(--acc)":"var(--grn)"}"></div></div><div class="sub" style="margin-top:4px">Budget ${gbp(S.budget)} \u00b7 <span class="${plan>S.budget?"warn":"ok"}">${plan>S.budget?gbp(plan-S.budget)+" over":gbp(S.budget-plan)+" left"}</span>${pb?" \u00b7 individual budgets total "+gbp(pb):""}</div></div>`:""}<button class="sec sm" style="margin-top:8px" data-a="obud">${S.budget?"Change overall budget":"Set overall budget"}</button></div><button class="pri" data-a="pick">+ Add person to Christmas list</button><a class="sec" href="${ics("xmas","Christmas Day",xmas(),[28,7])}" download="christmas.ics">Add Christmas to my calendar</a>`;
+  let h=`<div class="card"><div class="mute">${diff(xmas())} days to Christmas</div><div class="big">${done}/${ids.length} people sorted</div><small>${gs.filter(g=>g.bought).length}/${gs.length} gifts bought · ${gs.filter(g=>g.wrapped).length} wrapped · Spent £${spent.toFixed(2)} of £${plan.toFixed(2)} planned${ids.some(i=>S.people[i].hide)?" (hidden people not counted)":""}</small>${S.budget?`<div style="margin-top:8px"><div style="height:8px;border-radius:4px;background:var(--chip);overflow:hidden"><div style="height:100%;width:${Math.min(100,plan/S.budget*100)}%;background:${plan>S.budget?"var(--acc)":"var(--grn)"}"></div></div><div class="sub" style="margin-top:4px">Budget ${gbp(S.budget)} \u00b7 <span class="${plan>S.budget?"warn":"ok"}">${plan>S.budget?gbp(plan-S.budget)+" over":gbp(S.budget-plan)+" left"}</span>${pb?" \u00b7 individual budgets total "+gbp(pb):""}</div></div>`:""}<button class="sec sm" style="margin-top:8px" data-a="obud">${S.budget?"Change overall budget":"Set overall budget"}</button></div><button class="pri" data-a="pick">+ Add person to Christmas list</button><a class="sec" href="${ics("xmas","Christmas Day",xmas(),[28,7])}" download="christmas.ics">Add Christmas to my calendar</a>`;
   ids.forEach(id=>{const p=S.people[id],d=isX(p),mine=gs.filter(g=>g.pid===id);
     h+=`<div class="card" style="margin-top:12px"><div class="hd" style="margin:0;align-items:center"><button class="lnk nm" style="padding:0;color:var(--ink);text-align:left" data-a="person" data-occ="christmas" data-id="${id}">${esc(p.name)}</button><span style="display:flex;gap:6px"><button class="sec sm" data-a="hide" data-id="${id}" aria-label="Hide or show gifts">${p.hide?"\ud83d\udd12":"\ud83d\udc41"}</button><button class="sec sm ${d?"on":""}" data-a="xdone" data-id="${id}">${d?"\u2713 Sorted":"Mark sorted"}</button></span></div>${p.hide?'<div class="sub" style="margin-top:6px">\ud83d\udd12 Gifts hidden</div>':mine.length?tot(mine)+budLine("Budget",mine,p.bc)+mine.map(g=>giftRow(g)).join(""):'<div class="sub" style="margin-top:6px">No ideas yet</div>'}</div>`});
   if(!ids.length)h+=`<p class="mute">Nobody on your Christmas list yet. Add people now and fill in ideas whenever you’re ready.</p>`;
@@ -214,7 +216,8 @@ document.addEventListener("click",async e=>{
   else if(a==="rm"){cur={};confirmSheet(id)}
   else if(a==="rmgo"){delete S.people[id];S.gifts=S.gifts.filter(g=>g.pid!==id);save();close()}
   else if(a==="addgift"){const x=$("#gt").value.trim();if(!x)return;const occ=$("#go").value,p=S.people[cur.id];if(occ==="christmas")p.xmas=true;S.gifts.push({id:"g"+Date.now(),pid:cur.id,occ,text:x,price:$("#gp").value.trim(),bought:false,yr:occ==="christmas"?xmas().getFullYear():(nextOcc(p)||today()).getFullYear()});cur.occ=occ;refresh()}
-  else if(a==="bought"){const g=S.gifts.find(g=>g.id===id);g.bought=!g.bought;refresh()}
+  else if(a==="bought"){const g=S.gifts.find(g=>g.id===id);g.bought=!g.bought;if(!g.bought)g.wrapped=false;refresh()}
+  else if(a==="wrap"){const g=S.gifts.find(g=>g.id===id);g.wrapped=!g.wrapped;refresh()}
   else if(a==="del"){S.gifts=S.gifts.filter(g=>g.id!==id);refresh()}
 });
 document.addEventListener("change",e=>{const t=e.target;if((t.id==="bc"||t.id==="bb")&&cur&&cur.id){S.people[cur.id][t.id]=num(t.value)||0;refresh()}});
