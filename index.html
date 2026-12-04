@@ -186,7 +186,7 @@ function tot(gs){if(!gs.length)return "";const sp=gs.filter(g=>g.bought).reduce(
 let egPrev=null;
 function egBack(){const p=egPrev;egPrev=null;if(p){cur=p;render();personSheet()}else close()}
 function egSheet(id){const g=S.gifts.find(x=>x.id===id);if(!g){close();return}sheet(`<div class="hd"><h2>Edit idea</h2><button class="x" data-a="egback">\u2715</button></div><label for="et">Idea</label><input id="et" value="${esc(g.text)}"><label for="ep">Price in \u00a3 (update it when you know the real cost)</label><input id="ep" inputmode="decimal" value="${esc(g.price||"")}"><label for="eo">For</label><select id="eo"><option value="birthday">\ud83c\udf82 Birthday</option><option value="christmas">\ud83c\udf84 Christmas</option></select><button class="pri" data-a="egsave" data-id="${id}">Save</button><button class="sec" data-a="egback">Cancel</button><button class="lnk" data-a="egdel" data-id="${id}">Delete this idea</button>`);$("#eo").value=g.occ}
-function backupSheet(){sheet(`<div class="hd"><h2>Backup & restore</h2><button class="x" data-a="close">✕</button></div><p class="mute">Copy this text somewhere safe (Notes works well). To move to another copy of the app, paste it into that copy here and tap Restore.</p><textarea id="bkt" style="min-height:140px">${esc(JSON.stringify(S))}</textarea><button class="pri" data-a="restore">Restore from text</button><div id="bkm" class="sub" style="margin-top:8px"></div>`)}
+function backupSheet(){sheet(`<div class="hd"><h2>Backup & restore</h2><button class="x" data-a="close">✕</button></div><p class="mute">Copy this text somewhere safe (Notes works well). To move to another copy of the app, paste it into that copy here and tap Restore.</p><button class="pri" data-a="bkcopy">Copy backup text</button><textarea id="bkt" style="min-height:140px;margin-top:8px">${esc(JSON.stringify(S))}</textarea><button class="sec" data-a="bkpaste" style="margin:0 0 8px">Paste from clipboard</button><button class="pri" data-a="restore">Restore from text</button><div id="bkm" class="sub" style="margin-top:8px"></div>`)}
 function confirmSheet(id){const p=S.people[id];sheet(`<div class="hd"><h2>Remove ${esc(p.name)}?</h2><button class="x" data-a="close">✕</button></div><p class="mute">They’ll be taken off all your lists, along with any gift ideas you’ve saved for them.</p><button class="pri" style="background:var(--acc)" data-a="rmgo" data-id="${id}">Remove</button><button class="sec" data-a="close">Cancel</button>`)}
 function refresh(){save();render();if(cur&&cur.id&&!$("#sheet").hidden&&cur.kind==="p")personSheet()}
 document.addEventListener("click",async e=>{
@@ -207,6 +207,10 @@ document.addEventListener("click",async e=>{
   else if(a==="obclr"){S.budget=0;save();close()}
   else if(a==="shop"){cur={kind:"s"};shopSheet()}
   else if(a==="sb"){const g=S.gifts.find(g=>g.id===id);if(g){g.bought=true;save();const y=($(".pn")||{}).scrollTop||0;render();shopSheet();const n=$(".pn");if(n)n.scrollTop=y}}
+  else if(a==="bkcopy"){const t=$("#bkt"),m=$("#bkm");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){}
+    if(!ok){try{t.focus();t.select();t.setSelectionRange(0,t.value.length);ok=document.execCommand("copy")}catch(x){}}
+    m.textContent=ok?"Copied. Now paste it into Notes.":"Couldn\u2019t copy automatically. The text is selected, so tap it and choose Copy."}
+  else if(a==="bkpaste"){const m=$("#bkm");try{const c=await navigator.clipboard.readText();if(c)$("#bkt").value=c;m.textContent=c?"Pasted. Tap Restore from text to use it.":"Clipboard is empty."}catch(x){m.textContent="Couldn\u2019t read the clipboard. Tap in the box and paste instead."}}
   else if(a==="hide"){const p=S.people[id];p.hide=!p.hide;refresh()}
   else if(a==="eg"){egPrev=(cur&&cur.kind==="p")?cur:null;cur={kind:"e"};egSheet(id)}
   else if(a==="egback")egBack();
